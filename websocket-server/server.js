@@ -4,7 +4,6 @@ const { WebSocketServer } = require('ws');
 const wss = new WebSocketServer({ port: 8080 });
 
 wss.on('connection', (ws) => {
-  // Client connection
   console.log('Client connected');
 
   // Send a welcome message upon connection
@@ -13,12 +12,11 @@ wss.on('connection', (ws) => {
   // Listen for messages from the client
   ws.on('message', (data) => {
     console.log(`Received: ${data}`);
-    // For Touchdeser to use
-    ws.send(`Server received from web: ${data}`);
-   
+    // Echo the message back to the client
+    ws.send(`Server received: ${data}`);
   });
 
-  //  client disconnection
+  // Handle client disconnection
   ws.on('close', () => {
     console.log('Client disconnected');
   });
