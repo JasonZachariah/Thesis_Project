@@ -1,7 +1,7 @@
 let mouseArray = [];
 let DiffArray = [];
 let clickTrue = [];
-let arrayItems = 1000
+let arrayItems = 100
 let mouseIndex = 0;
 let flag = true;
 const socket = new WebSocket("ws://localhost:8080");
@@ -12,11 +12,14 @@ const socket = new WebSocket("ws://localhost:8080");
 
 function sendMouseArray(index) {
     const point = mouseArray[index];
-//sends mouse array to server as JSON
-    socket.send(JSON.stringify({ x: point[0], y: point[1] , clicks: clickTrue[index] }));
+    if (!point || socket.readyState !== WebSocket.OPEN) return;
+    socket.send(JSON.stringify({ x: point[0], y: point[1] }));
 }
 
-
+socket.addEventListener("message", (event) => {
+    const received = document.getElementById("received");
+    if (received) received.textContent = String(event.data);
+});
 function clearArrays() {
     mouseArray = [];
     DiffArray = [];
@@ -40,21 +43,19 @@ function clearArrays() {
         let coor = "Coordinates: (" + xMapped + "," + yMapped + ")";
         document.getElementById("demo").innerHTML = coor;
 
-        const i = mouseIndex;
-        mouseArray[i] = [xMapped, yMapped];
-        clickTrue[i] = false;
-
-        //speed calculation
-        DiffArray[i] = i > 0
-            ? [mouseArray[i][0] - mouseArray[i - 1][0], mouseArray[i][1] - mouseArray[i - 1][1]]
-            : [0, 0];
-
-        sendMouseArray(i);
+        mouseArray[mouseIndex] = [xMapped, yMapped];
+        sendMouseArray(mouseIndex);
         mouseIndex = (mouseIndex + 1) % arrayItems;
+        clickTrue[mouseIndex] = false;
         if (mouseIndex == 0) {
-            
             clearArrays();
         }
+
+
+        //speed calculation
+        DiffArray[mouseIndex] = mouseIndex > 1
+            ? [mouseArray[mouseIndex - 1][0] - mouseArray[mouseIndex - 2][0], mouseArray[mouseIndex - 1][1] - mouseArray[mouseIndex - 2][1]]
+            : [0, 0];
 
         document.getElementById("array").textContent = mouseArray.map((xValue) => xValue[0]).toString();
         document.getElementById("arrayy").textContent = mouseArray.map((yValue) => yValue[1]).toString();
@@ -70,6 +71,15 @@ function pointsToPath(points) {
       .join(" ");
   }
 
+<<<<<<< HEAD
+=======
+
+
+window.addEventListener('click', () => {
+    clickTrue[mouseIndex] = true;
+});
+
+>>>>>>> parent of 2dfd0df (delete slop)
 
 
 
