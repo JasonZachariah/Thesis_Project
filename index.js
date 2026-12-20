@@ -26,7 +26,7 @@ function clearArrays() {
 
 
 
-
+if (flag) {
     window.addEventListener('mousemove', (event) => {
 
         xMapped = event.clientX;
@@ -63,12 +63,36 @@ function clearArrays() {
 
     });
 
-
+}
 function pointsToPath(points) {
     return points
       .map(([x, y], i) => `${i === 0 ? "M" : "L"} ${x} ${y}`)
       .join(" ");
   }
+
+function drawCircle(){
+    if(clickTrue[mouseIndex]){
+        const circle = document.createElement("circle");
+        circle.setAttribute("cx", mouseArray[mouseIndex][0]);
+        circle.setAttribute("cy", mouseArray[mouseIndex][1]);
+        circle.setAttribute("r", 10);
+        circle.setAttribute("fill", "red");
+        document.getElementById("area").appendChild(circle);
+    }
+    else{
+        const circle = document.createElement("circle");
+        circle.setAttribute("cx", mouseArray[mouseIndex][0]);
+        circle.setAttribute("cy", mouseArray[mouseIndex][1]);
+        circle.setAttribute("r", 10);
+        circle.setAttribute("fill", "blue");
+        document.getElementById("area").appendChild(circle);
+    }
+}
+
+window.addEventListener('click', () => {
+    const last = mouseIndex - 1;
+    if (last >= 0) clickTrue[last] = true;
+});
 
 
 
