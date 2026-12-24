@@ -4,16 +4,25 @@ let clickTrue = [];
 let arrayItems = 1000
 let mouseIndex = 0;
 let flag = true;
-const socket = new WebSocket("ws://localhost:8080");
-
-
-
-
+let socket;
+function connect() {
+    socket = new WebSocket("ws://localhost:8080");
+    socket.addEventListener("open", () => console.log("WebSocket connected"));
+    // Reconnect if the server restarts
+    socket.addEventListener("close", () => setTimeout(connect, 1000));
+}
+connect();
 
 function sendMouseArray(index) {
     const point = mouseArray[index];
+   
 //sends mouse array to server as JSON
-    socket.send(JSON.stringify({ x: point[0], y: point[1] , clicks: clickTrue[index] }));
+    if (socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ x: point[0], y: point[1] ,}));
+    }
+    else {
+        console.log("WebSocket not connected");
+    }
 }
 
 
@@ -22,6 +31,7 @@ function clearArrays() {
     DiffArray = [];
     clickTrue = [];
     mouseIndex = 0;
+
 }
 
 
@@ -34,14 +44,14 @@ if (flag) {
 
 
 
-        // let xMapped = Math.round(mapRange(x, 0, window.innerWidth, 0, 100));
-        // let yMapped = Math.round(mapRange(y, 0, window.innerHeight, 0, 100));
+         let xadj = Math.round(mapRange(xMapped, 0, window.innerWidth, -1000, 1000));
+         let yadj = Math.round(mapRange(yMapped, 0, window.innerHeight, 1000, -1000));
 
-        let coor = "Coordinates: (" + xMapped + "," + yMapped + ")";
+        let coor = "Coordinates: (" + xadj + "," + yadj + ")";
         document.getElementById("demo").innerHTML = coor;
 
         const i = mouseIndex;
-        mouseArray[i] = [xMapped, yMapped];
+        mouseArray[i] = [xadj, yadj];
         clickTrue[i] = false;
 
         //speed calculation
@@ -70,28 +80,14 @@ function pointsToPath(points) {
       .join(" ");
   }
 
-function drawCircle(){
-    if(clickTrue[mouseIndex]){
-        const circle = document.createElement("circle");
-        circle.setAttribute("cx", mouseArray[mouseIndex][0]);
-        circle.setAttribute("cy", mouseArray[mouseIndex][1]);
-        circle.setAttribute("r", 10);
-        circle.setAttribute("fill", "red");
-        document.getElementById("area").appendChild(circle);
-    }
-    else{
-        const circle = document.createElement("circle");
-        circle.setAttribute("cx", mouseArray[mouseIndex][0]);
-        circle.setAttribute("cy", mouseArray[mouseIndex][1]);
-        circle.setAttribute("r", 10);
-        circle.setAttribute("fill", "blue");
-        document.getElementById("area").appendChild(circle);
-    }
-}
 
 window.addEventListener('click', () => {
-    const last = mouseIndex - 1;
-    if (last >= 0) clickTrue[last] = true;
+    // mouseIndex points at the next empty slot, so the click belongs to the last recorded point
+    const last = (mouseIndex - 1 + arrayItems) % arrayItems;
+    if (!mouseArray[last]) return;
+    clickTrue[last] = true;
+    sendMouseArray(last);
+    document.getElementById("triangle").textContent = clickTrue.toString();
 });
 
 
@@ -145,6 +141,29 @@ button.addEventListener("click", () => {
 
 const buttonDraw= document.getElementById("button");
 buttonDraw.addEventListener("click", () => {
+
+firstArray=mouseArray.map(row => row[0])
+secondArray=mouseArray.map(row => row[1])
+    diffArray=DiffArray.map(row => row[0])
+clicks=clickTrue.map(row => row ? 1 : 0)
+    socket.send(JSON.stringify({xPos: firstArray, yPos: secondArray, clicks: clicks,diff: diffArray }));
     document.getElementById("line").setAttribute("d", pointsToPath(mouseArray));
 
 });
+
+
+const clearButton = document.getElementById("buttonClear");
+clearButton.addEventListener("click", () => {
+clearArrays();
+});
+
+
+
+
+
+
+
+
+
+
+
